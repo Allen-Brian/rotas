@@ -1,0 +1,10 @@
+[build]
+  command = "npm run db:migrate && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Re-checks pending payments every 5 minutes (see netlify/functions/reconcile.mts).
+[functions."reconcile"]
+  schedule = "*/5 * * * *"

@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+/*
+ * ROTAS - "the programme".
+ * A printed ceremony programme rather than an app: warm paper, ink type,
+ * thin rules, sharp corners, hard offset shadows. Fonts are self-hosted
+ * (same files as the SHESA site): Montserrat for reading, Anton for the
+ * loud bits, Caveat for the handwritten margin notes.
+ */
+
+@theme {
+  --color-paper: #f6f1e7;
+  --color-paper-deep: #ece3d1;
+  --color-card: #fffdf8;
+  --color-ink: #16130f;
+  --color-ink-soft: #3a342c;
+  --color-muted: #6b6357;
+  --color-line: #d8cdb8;
+  --color-brass: #a8781f;
+  --color-brass-light: #e2bc62;
+  --color-clay: #b4532a;
+  --color-forest: #1f6b4f;
+  /* Admin-only aliases. */
+  --color-gold: #e2bc62;
+  --color-gold-deep: #8a6214;
+
+  --font-sans: 'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Anton', 'Impact', 'Arial Narrow Bold', sans-serif;
+  --font-hand: 'Caveat', 'Comic Sans MS', cursive;
+  --font-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+
+  --radius-xs: 2px;
+}
+
+html {
+  color-scheme: light only;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Faint paper grain, so the background reads as stock rather than a hex value. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body > * { position: relative; z-index: 1; }
+
+::selection { background: var(--color-brass-light); color: var(--color-ink); }
+
+.display { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.01em; line-height: 0.92; text-transform: uppercase; }
+.hand { font-family: var(--font-hand); font-weight: 600; }
+.eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Rules */
+.rule { border-top: 1px solid var(--color-ink); }
+.rule-soft { border-top: 1px solid var(--color-line); }
+.rule-double { border-top: 3px double var(--color-ink); }
+
+/* Dotted leader between a title and its value, as in a printed contents page. */
+.leader { flex: 1; min-width: 1.5rem; border-bottom: 1.5px dotted color-mix(in srgb, var(--color-ink) 35%, transparent); transform: translateY(-0.3em); }
+
+/* Buttons: flat ink with a hard shadow that "presses" on click. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  padding: 0.85rem 1.4rem; border-radius: var(--radius-xs);
+  font-weight: 700; font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, color 0.15s;
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-ink { background: var(--color-ink); color: var(--color-paper); box-shadow: 4px 4px 0 var(--color-brass); }
+.btn-ink:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--color-brass); }
+.btn-ink:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--color-brass); }
+.btn-line { border: 1.5px solid var(--color-ink); color: var(--color-ink); background: transparent; }
+.btn-line:hover { background: var(--color-ink); color: var(--color-paper); }
+.btn-brass { background: var(--color-brass-light); color: var(--color-ink); box-shadow: 4px 4px 0 var(--color-ink); }
+.btn-brass:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--color-ink); }
+.btn-brass:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--color-ink); }
+
+.link-arrow { font-weight: 700; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1.5px solid currentColor; padding-bottom: 2px; }
+.link-arrow:hover { color: var(--color-clay); }
+
+/* Sheets: paper cards with a hairline and hard shadow. */
+.sheet { background: var(--color-card); border: 1px solid var(--color-ink); box-shadow: 6px 6px 0 var(--color-ink); }
+.sheet-soft { background: var(--color-card); border: 1px solid var(--color-line); }
+
+/* Ticket edge: a row of punched holes along the top of the vote stub. */
+.perforated { position: relative; }
+.perforated::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -7px; height: 14px;
+  background: radial-gradient(circle at 7px 7px, var(--color-paper) 5px, transparent 5.5px) 0 0 / 18px 14px repeat-x;
+}
+
+/* Receipt tear at the bottom of the payment slip. */
+.torn { position: relative; }
+.torn::after {
+  content: ''; position: absolute; left: -1px; right: -1px; bottom: -11px; height: 12px;
+  background:
+    linear-gradient(135deg, var(--color-card) 50%, transparent 50%) 0 0 / 16px 12px repeat-x,
+    linear-gradient(-135deg, var(--color-card) 50%, transparent 50%) 0 0 / 16px 12px repeat-x;
+}
+
+/* Rubber stamp on a confirmed payment. */
+.stamp {
+  display: inline-block; padding: 0.35rem 0.9rem; border: 3px solid currentColor; border-radius: 4px;
+  font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 0.08em; text-transform: uppercase;
+  transform: rotate(-8deg); opacity: 0.88; mix-blend-mode: multiply;
+  animation: stamp-in 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes stamp-in { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 0.88; } }
+
+/* A phone that buzzes while we wait for the USSD approval. */
+.buzz { animation: buzz 2.4s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes buzz {
+  0%, 70%, 100% { transform: rotate(0); }
+  74% { transform: rotate(-7deg); } 78% { transform: rotate(7deg); }
+  82% { transform: rotate(-5deg); } 86% { transform: rotate(5deg); } 90% { transform: rotate(0); }
+}
+
+/* Award ticker in the hero. */
+.ticker { display: flex; width: max-content; animation: ticker 70s linear infinite; }
+.ticker:hover { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+/* Vote race bars */
+.race { height: 10px; background: var(--color-paper-deep); }
+.race > span { display: block; height: 100%; background: var(--color-ink); transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.race.lead > span { background: var(--color-brass); }
+
+/* Forms */
+.field-label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.45rem; color: var(--color-ink-soft); }
+.field {
+  width: 100%; background: var(--color-card); border: 1px solid var(--color-line); border-bottom: 2px solid var(--color-ink);
+  border-radius: var(--radius-xs); padding: 0.8rem 0.9rem; font-size: 1rem; outline: none; transition: border-color 0.15s, background 0.15s;
+}
+.field:focus { border-color: var(--color-ink); background: #fff; box-shadow: 0 2px 0 var(--color-brass); }
+.field[aria-invalid='true'] { border-color: var(--color-clay); border-bottom-color: var(--color-clay); }
+.field-error { color: var(--color-clay); font-size: 0.8rem; font-weight: 600; margin-top: 0.4rem; }
+
+.chip {
+  border: 1.5px solid var(--color-ink); background: var(--color-card); border-radius: var(--radius-xs);
+  padding: 0.6rem 0; font-family: var(--font-display); font-size: 1.25rem; letter-spacing: 0.02em; transition: all 0.12s;
+}
+.chip:hover { background: var(--color-paper-deep); }
+.chip[aria-pressed='true'] { background: var(--color-ink); color: var(--color-paper); box-shadow: 3px 3px 0 var(--color-brass); }
+
+/* Admin keeps its own quieter look, on the same type. */
+.hero-bg { background: var(--color-ink); }
+.card { background: #fff; border: 1px solid var(--color-line); border-radius: 4px; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.admin-table th { text-align: left; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted); padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
+.admin-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid #efe8da; vertical-align: top; }
+.badge { display: inline-block; border-radius: 2px; padding: 0.12rem 0.5rem; font-size: 0.72rem; font-weight: 700; }
+.btn-outline { border: 1px solid var(--color-line); background: #fff; color: var(--color-ink); text-transform: none; letter-spacing: 0; font-weight: 600; }
+.btn-outline:hover { border-color: var(--color-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker, .buzz, .stamp { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  body::before { display: none; }
+}
