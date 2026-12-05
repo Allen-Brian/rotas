@@ -59,10 +59,19 @@ async function ensureEnvAdmin(email: string, password: string): Promise<void> {
   const envEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   // Trimmed: a space pasted into the Netlify field must not lock the owner out.
   const envPassword = process.env.ADMIN_PASSWORD?.trim() ?? '';
-  if (!envEmail || envPassword.length < 12 || email !== envEmail) return;
+  if (!envEmail || envPassword.length < 12) return;
+  // Server-log hints (Netlify → Logs → Functions) for a locked-out owner.
+  // Lengths only, never a value.
+  if (email !== envEmail) {
+    console.warn(`[admin sign-in] email does not match ADMIN_EMAIL (typed ${email.length} chars, env ${envEmail.length} chars)`);
+    return;
+  }
   const a = createHash('sha256').update(password).digest();
   const b = createHash('sha256').update(envPassword).digest();
-  if (!timingSafeEqual(a, b)) return;
+  if (!timingSafeEqual(a, b)) {
+    console.warn(`[admin sign-in] password does not match ADMIN_PASSWORD (typed ${password.length} chars, env ${envPassword.length} chars)`);
+    return;
+  }
 
   const existing = await queryOne<{ password_hash: string; active: boolean; role: string }>(
     'select password_hash, active, role from admin_users where email = $1',
