@@ -57,7 +57,8 @@ async function hashPassword(password: string): Promise<string> {
  */
 async function ensureEnvAdmin(email: string, password: string): Promise<void> {
   const envEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  const envPassword = process.env.ADMIN_PASSWORD ?? '';
+  // Trimmed: a space pasted into the Netlify field must not lock the owner out.
+  const envPassword = process.env.ADMIN_PASSWORD?.trim() ?? '';
   if (!envEmail || envPassword.length < 12 || email !== envEmail) return;
   const a = createHash('sha256').update(password).digest();
   const b = createHash('sha256').update(envPassword).digest();
