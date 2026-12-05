@@ -69,9 +69,9 @@ The DIRA dev machine runs a private Postgres cluster for this project on port 54
 
 The backend is the Next.js app itself, which Netlify runs as functions. Only the database is a separate piece.
 
-1. Push this folder to GitHub, then in Netlify: **Add new project → Import from Git**. If the repo holds more than this app, set **Base directory** to `rotas-awards`. `netlify.toml` already sets the build (`db:migrate` then `build`), Node 22 and the 5-minute payment re-check.
+1. Push this folder to GitHub, then in Netlify: **Add new project → Import from Git**. If the repo holds more than this app, set **Base directory** to `rotas-awards`. `netlify.toml` already sets the build (`db:migrate`, which only runs when `DATABASE_URL` is set, then `build`), Node 22 and the 5-minute payment re-check.
 2. **Database**, pick one:
-   - **Netlify Database** (plain Postgres): **Data & Storage → Database → Create** before the first deploy. It sets `NETLIFY_DB_URL` by itself. The Free plan allows 48 compute-hours a month and the database sleeps after 5 idle minutes: plenty for nominations, too little for a month of voting (use a paid plan or Neon then).
+   - **Netlify Database** (plain Postgres): created automatically on the first deploy (the `@netlify/database` package is installed); if not, **Data & Storage → Database → Create**. Netlify applies `netlify/database/migrations` itself just before publishing, and the admin account is created the first time you sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`. The Free plan allows 48 compute-hours a month and the database sleeps after 5 idle minutes: plenty for nominations, too little for a month of voting (use a paid plan or Neon then).
    - **Neon** (free, Frankfurt / AWS eu-central-1): copy the **pooled** connection string into `DATABASE_URL`.
 3. **Environment variables** (Project configuration → Environment variables): `ADMIN_EMAIL`, `ADMIN_PASSWORD` (12+ chars). See `.env.example` for the optional ones.
 4. Deploy. Nominations: `https://<site>/en/nominate` and `/fr/nominate`. Admin: `https://<site>/admin`.

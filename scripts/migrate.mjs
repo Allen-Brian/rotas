@@ -1,28 +1,35 @@
-// Runs on every Netlify build (see netlify.toml) and locally via `npm run db:migrate`.
-//  1. Applies db/schema.sql and db/seed.sql (both idempotent).
-//  2. If ADMIN_EMAIL and ADMIN_PASSWORD are set, creates that admin account
-//     or resets its password. Remove ADMIN_PASSWORD from Netlify afterwards
-//     if you like; the account stays.
+// Applies the SQL in netlify/database/migrations (all files idempotent),
+// then creates/updates the admin from ADMIN_EMAIL + ADMIN_PASSWORD.
+//
+// When it runs:
+//  - Locally: `npm run db:migrate` against DATABASE_URL in .env.local.
+//  - Netlify + Neon: on every build (netlify.toml), against DATABASE_URL.
+//  - Netlify Database: NOT needed. Netlify applies netlify/database/migrations
+//    itself just before each deploy is published, and the admin account is
+//    created on first sign-in from the same two env vars (src/lib/admin-auth.ts).
+//    So with no DATABASE_URL this script just says so and exits cleanly.
 import { randomBytes, scryptSync } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import pg from 'pg';
 import dotenv from 'dotenv';
 
 dotenv.config({ path: '.env.local', quiet: true });
 dotenv.config({ quiet: true });
 
-// DATABASE_URL (Neon or any Postgres) or NETLIFY_DB_URL (Netlify Database).
-const url = process.env.DATABASE_URL || process.env.NETLIFY_DB_URL || process.env.NETLIFY_DATABASE_URL;
+const url = process.env.DATABASE_URL;
 if (!url) {
-  console.error('No database configured. In Netlify: Data & Storage → Database → Create, then redeploy. Or set DATABASE_URL (Neon).');
-  process.exit(1);
+  console.log('migrate: no DATABASE_URL, skipping (Netlify Database applies netlify/database/migrations on publish).');
+  process.exit(0);
 }
+
+const dir = new URL('../netlify/database/migrations/', import.meta.url);
+const files = (await readdir(dir)).filter((f) => /^\d+_[a-z0-9_-]+\.sql$/.test(f)).sort();
 
 const client = new pg.Client({ connectionString: url });
 await client.connect();
 try {
-  for (const file of ['db/schema.sql', 'db/seed.sql']) {
-    const sql = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+  for (const file of files) {
+    const sql = await readFile(new URL(file, dir), 'utf8');
     await client.query('begin');
     await client.query(sql);
     await client.query('commit');
@@ -51,7 +58,7 @@ try {
     'select (select count(*) from categories)::int as categories, (select count(*) from admin_users where active)::int as admins',
   );
   console.log(`categories: ${rows[0].categories}, admins: ${rows[0].admins}`);
-  if (rows[0].admins === 0) console.warn('No admin account yet: set ADMIN_EMAIL and ADMIN_PASSWORD and redeploy.');
+  if (rows[0].admins === 0) console.warn('No admin account yet: set ADMIN_EMAIL and ADMIN_PASSWORD.');
 } catch (err) {
   await client.query('rollback').catch(() => {});
   console.error(err.message);

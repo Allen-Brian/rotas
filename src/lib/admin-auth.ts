@@ -42,7 +42,42 @@ export async function verifyPassword(password: string, stored: string): Promise<
 const DUMMY_HASH =
   'scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$' + Buffer.alloc(64).toString('base64');
 
+async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(16);
+  const h = await scrypt(password, salt, 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
+  return `scrypt$16384$8$1$${salt.toString('base64')}$${h.toString('base64')}`;
+}
+
+/**
+ * The ADMIN_EMAIL / ADMIN_PASSWORD env vars are the owner account. With
+ * Netlify Database nothing runs against the database during the build, so
+ * the account is created (or its password reset) here, the first time
+ * someone signs in with exactly those credentials. A changed password
+ * signs that account out of every other session.
+ */
+async function ensureEnvAdmin(email: string, password: string): Promise<void> {
+  const envEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const envPassword = process.env.ADMIN_PASSWORD ?? '';
+  if (!envEmail || envPassword.length < 12 || email !== envEmail) return;
+  const a = createHash('sha256').update(password).digest();
+  const b = createHash('sha256').update(envPassword).digest();
+  if (!timingSafeEqual(a, b)) return;
+
+  const existing = await queryOne<{ password_hash: string; active: boolean; role: string }>(
+    'select password_hash, active, role from admin_users where email = $1',
+    [envEmail],
+  );
+  if (existing && existing.active && existing.role === 'admin' && (await verifyPassword(password, existing.password_hash))) return;
+  await query(
+    `insert into admin_users (email, name, password_hash, role) values ($1, $2, $3, 'admin')
+     on conflict (email) do update set password_hash = excluded.password_hash, active = true, role = 'admin'`,
+    [envEmail, process.env.ADMIN_NAME?.trim() || 'ROTAS Admin', await hashPassword(password)],
+  );
+  await query('delete from admin_sessions where user_id = (select id from admin_users where email = $1)', [envEmail]);
+}
+
 export async function login(email: string, password: string): Promise<AdminUser | null> {
+  await ensureEnvAdmin(email.trim().toLowerCase(), password);
   const user = await queryOne<AdminUser & { password_hash: string; active: boolean }>(
     'select id, email, name, role, password_hash, active from admin_users where email = lower($1)',
     [email.trim()],
