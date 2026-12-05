@@ -16,7 +16,7 @@ export default async function LoginPage() {
         <div className="flex items-center gap-3">
           <Mark className="h-10 w-10" />
           <div>
-            <p className="font-display text-lg uppercase">ROTAS Awards</p>
+            <p className="font-display text-lg font-bold">ROTAS Awards</p>
             <p className="text-xs uppercase tracking-widest text-muted">Administration</p>
           </div>
         </div>

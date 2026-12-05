@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 
 import { ShareButtons } from '@/components/client';
 import { queryOne } from '@/lib/db';
-import { fmtNumber, fmtXaf } from '@/lib/format';
+import { fmtXaf, fmtNumber } from '@/lib/format';
 import { fill, getDict, isLang } from '@/lib/i18n';
 import { settleIfDue } from '@/lib/payments';
 import { maskPhone } from '@/lib/phone';
@@ -30,115 +30,73 @@ export default async function PaymentPage({ params }: { params: Params }) {
 
   const shareUrl = `${await siteUrl()}/${lang}/vote/${n?.slug ?? ''}`;
   const pending = p.status === 'initiated' || p.status === 'pending';
-  const ok = p.status === 'successful';
-  // Only hand out a checkout link we trust: Tranzak's https page, or the local mock.
+  // Only offer a checkout link we trust: Tranzak's https page, or the local mock.
   const checkout =
     p.checkout_url && (p.checkout_url.startsWith('https://') || (p.mode === 'mock' && p.checkout_url.startsWith('/dev/')))
       ? p.checkout_url
       : null;
 
-  const title = ok
-    ? t.payment.successTitle
-    : pending
-      ? t.payment.pendingTitle
-      : p.status === 'mismatch'
-        ? t.payment.reviewTitle
-        : t.payment.failedTitle;
-  const body = ok
-    ? fill(t.payment.successBody, { votes: fmtNumber(p.votes, lang), name: n?.name ?? '' })
-    : pending
-      ? fill(t.payment.pendingBody, { amount: fmtXaf(p.amount, lang), phone: maskPhone(p.voter_phone) })
-      : p.status === 'mismatch'
-        ? t.payment.reviewBody
-        : p.status === 'expired'
-          ? t.payment.expiredBody
-          : t.payment.failedBody;
+  const view =
+    p.status === 'successful'
+      ? { icon: '✓', tone: 'bg-emerald-50 text-emerald-600', title: t.payment.successTitle, body: fill(t.payment.successBody, { votes: fmtNumber(p.votes, lang), name: n?.name ?? '' }) }
+      : pending
+        ? { icon: '…', tone: 'bg-amber-50 text-amber-600', title: t.payment.pendingTitle, body: fill(t.payment.pendingBody, { amount: fmtXaf(p.amount, lang), phone: maskPhone(p.voter_phone) }) }
+        : p.status === 'mismatch'
+          ? { icon: '!', tone: 'bg-amber-50 text-amber-700', title: t.payment.reviewTitle, body: t.payment.reviewBody }
+          : { icon: '×', tone: 'bg-red-50 text-red-600', title: t.payment.failedTitle, body: p.status === 'expired' ? t.payment.expiredBody : t.payment.failedBody };
 
   return (
-    <div className="mx-auto max-w-xl px-4 pt-10 sm:px-6 sm:pt-14">
-      {pending && (
-        <div className="mb-8 flex justify-center" aria-hidden="true">
-          <PhoneGlyph />
+    <div className="mx-auto max-w-xl px-4 py-14 sm:px-6">
+      <div className="card p-8 text-center">
+        <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full text-3xl font-bold ${view.tone} ${pending ? 'animate-pulse' : ''}`}>
+          {view.icon}
         </div>
-      )}
+        <h1 className="mt-5 font-display text-2xl font-bold">{view.title}</h1>
+        <p className="mt-2 text-muted">{view.body}</p>
 
-      <div className="sheet torn relative">
-        <div className="flex items-center justify-between border-b border-ink px-6 py-3">
-          <span className="eyebrow">{t.payment.receipt}</span>
-          <span className="num font-mono text-xs text-muted">{p.reference}</span>
-        </div>
-
-        <div className="px-6 pb-10 pt-7 sm:px-8">
-          {ok && <span className="stamp absolute right-5 top-14 text-forest">{t.payment.stamp}</span>}
-          <h1 className={`display text-4xl leading-none sm:text-5xl ${ok ? 'pr-28' : ''} ${!ok && !pending ? 'text-clay' : ''}`}>{title}</h1>
-          <p className="mt-3 leading-relaxed text-ink-soft">{body}</p>
-
-          {pending && checkout && (
-            <div className="mt-5 border-l-4 border-brass bg-paper-deep/60 px-4 py-3 text-sm">
-              <p className="text-ink-soft">{t.payment.noPrompt}</p>
-              <a href={checkout} className="link-arrow mt-2 inline-block font-semibold">{t.payment.continueCheckout} →</a>
-            </div>
-          )}
-
-          <dl className="mt-8 space-y-2.5 font-mono text-sm">
-            <Row k={t.payment.nominee} v={n?.name ?? '—'} />
-            <Row k={t.payment.votes} v={fmtNumber(p.votes, lang)} />
-            <Row k={t.payment.phone} v={maskPhone(p.voter_phone)} />
-            <Row k={t.payment.reference} v={p.reference} />
-            <div className="!mt-4 flex items-baseline gap-3 border-t-2 border-dashed border-ink pt-3">
-              <dt className="font-sans text-xs font-bold uppercase tracking-[0.14em]">{t.payment.amount}</dt>
-              <span className="leader" />
-              <dd className="display num text-3xl">{fmtXaf(p.amount, lang)}</dd>
-            </div>
-          </dl>
-
-          {pending && <StatusPoller reference={p.reference} />}
-        </div>
-      </div>
-
-      <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        {n && !pending && (
-          <Link href={`/${lang}/vote/${n.slug}`} className="btn btn-ink">
-            {ok ? t.payment.voteAgain : t.payment.tryAgain} →
-          </Link>
+        {pending && checkout && (
+          <div className="mt-5 rounded-xl border border-gold/40 bg-gold/5 px-4 py-3 text-left text-sm">
+            <p className="text-muted">{t.payment.noPrompt}</p>
+            <a href={checkout} className="mt-2 inline-block font-semibold text-gold-deep hover:underline">
+              {t.payment.continueCheckout} →
+            </a>
+          </div>
         )}
-        <Link href={`/${lang}/vote`} className="btn btn-line">{t.payment.backToVoting}</Link>
-      </div>
 
-      {ok && n && (
-        <div className="mt-8 flex justify-center">
-          <ShareButtons
-            url={shareUrl}
-            text={fill(t.ballot.shareText, { name: n.name })}
-            labels={{ share: t.ballot.share, copy: t.ballot.copy, copied: t.ballot.copied }}
-          />
+        <dl className="mt-8 grid grid-cols-2 gap-3 rounded-2xl bg-cream p-4 text-left text-sm">
+          <dt className="text-muted">{t.payment.reference}</dt>
+          <dd className="text-right font-mono font-bold">{p.reference}</dd>
+          <dt className="text-muted">{t.payment.nominee}</dt>
+          <dd className="text-right font-semibold">{n?.name}</dd>
+          <dt className="text-muted">{t.payment.votes}</dt>
+          <dd className="text-right">{fmtNumber(p.votes, lang)}</dd>
+          <dt className="text-muted">{t.payment.amount}</dt>
+          <dd className="text-right">{fmtXaf(p.amount, lang)}</dd>
+          <dt className="text-muted">{t.payment.phone}</dt>
+          <dd className="text-right">{maskPhone(p.voter_phone)}</dd>
+        </dl>
+
+        {pending && <StatusPoller reference={p.reference} />}
+
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          {n && !pending && (
+            <Link href={`/${lang}/vote/${n.slug}`} className="btn btn-gold">
+              {p.status === 'successful' ? t.payment.voteAgain : t.payment.tryAgain}
+            </Link>
+          )}
+          <Link href={`/${lang}/vote`} className="btn btn-outline">{t.payment.backToVoting}</Link>
         </div>
-      )}
-    </div>
-  );
-}
 
-function Row({ k, v }: { k: string; v: string }) {
-  return (
-    <div className="flex items-baseline gap-3">
-      <dt className="font-sans text-xs font-bold uppercase tracking-[0.14em] text-muted">{k}</dt>
-      <span className="leader" />
-      <dd className="text-right font-semibold">{v}</dd>
+        {p.status === 'successful' && n && (
+          <div className="mt-8 flex justify-center border-t border-line pt-6">
+            <ShareButtons
+              url={shareUrl}
+              text={fill(t.ballot.shareText, { name: n.name })}
+              labels={{ share: t.ballot.share, copy: t.ballot.copy, copied: t.ballot.copied }}
+            />
+          </div>
+        )}
+      </div>
     </div>
-  );
-}
-
-/** A feature phone, buzzing while the USSD prompt is out. */
-function PhoneGlyph() {
-  return (
-    <svg viewBox="0 0 64 96" className="buzz h-24 w-16" fill="none" stroke="var(--color-ink)" strokeWidth="2.5">
-      <rect x="8" y="4" width="48" height="88" rx="6" fill="var(--color-card)" />
-      <rect x="14" y="14" width="36" height="30" fill="var(--color-brass-light)" />
-      <path d="M19 24h26M19 31h18M19 38h22" strokeWidth="2" />
-      {[0, 1, 2].map((r) =>
-        [0, 1, 2].map((c) => <circle key={`${r}${c}`} cx={20 + c * 12} cy={56 + r * 10} r="2.5" fill="var(--color-ink)" stroke="none" />),
-      )}
-      <path d="M-2 30c-3 4-3 10 0 14M66 30c3 4 3 10 0 14" stroke="var(--color-clay)" />
-    </svg>
   );
 }

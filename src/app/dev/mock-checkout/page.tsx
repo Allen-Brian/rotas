@@ -39,10 +39,10 @@ export default async function MockCheckout({ searchParams }: { searchParams: Pro
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#efe9dc] p-4">
-      <form action={decide} className="w-full max-w-xs border border-black/10 bg-white p-6 shadow-[6px_6px_0_#1a1a1a]">
+      <form action={decide} className="card w-full max-w-xs p-6">
         <p className="font-mono text-[11px] uppercase tracking-widest text-[#b4532a]">Dev only · simulated phone</p>
         <p className="mt-3 text-sm text-black/60">Tranzak is asking you to approve:</p>
-        <p className="font-display mt-1 text-5xl">{fmtXaf(req.amount)}</p>
+        <p className="mt-1 font-display text-4xl font-bold">{fmtXaf(req.amount)}</p>
         <p className="mt-1 break-all font-mono text-[10px] text-black/40">{rid} · {req.status}</p>
         <input type="hidden" name="rid" value={rid} />
         <input type="hidden" name="return" value={ret} />

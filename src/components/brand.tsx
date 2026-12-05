@@ -1,39 +1,47 @@
-/** Eight-point star, the one ornament used across the site. */
-export function Star({ className = 'h-3 w-3' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
-      <path d="M12 0l2.3 7.2L21 3l-4.2 6.7L24 12l-7.2 2.3L21 21l-6.7-4.2L12 24l-2.3-7.2L3 21l4.2-6.7L0 12l7.2-2.3L3 3l6.7 4.2z" />
-    </svg>
-  );
-}
-
-/** Square monogram for favicons and the admin bar. */
+/** ROTAS Awards mark: a five-point star inside a laurel ring. Original artwork. */
 export function Mark({ className = 'h-9 w-9' }: { className?: string }) {
   return (
-    <span className={`${className} inline-flex shrink-0 items-center justify-center bg-ink text-paper`} aria-hidden="true">
-      <span className="display text-[1.15em] leading-none">R</span>
-    </span>
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#F3DC9A" />
+          <stop offset="0.5" stopColor="#C9A24A" />
+          <stop offset="1" stopColor="#9C7A2C" />
+        </linearGradient>
+      </defs>
+      <circle cx="24" cy="24" r="22" fill="none" stroke="url(#rg)" strokeWidth="1.5" />
+      {Array.from({ length: 9 }).map((_, i) => {
+        const a = (-200 + i * 18) * (Math.PI / 180);
+        const b = (20 - i * 18) * (Math.PI / 180);
+        return (
+          <g key={i} fill="url(#rg)">
+            <ellipse cx={24 + 17 * Math.cos(a)} cy={24 + 17 * Math.sin(a)} rx="2.6" ry="1.2"
+              transform={`rotate(${(a * 180) / Math.PI + 60} ${24 + 17 * Math.cos(a)} ${24 + 17 * Math.sin(a)})`} />
+            <ellipse cx={24 + 17 * Math.cos(b)} cy={24 + 17 * Math.sin(b)} rx="2.6" ry="1.2"
+              transform={`rotate(${(b * 180) / Math.PI - 60} ${24 + 17 * Math.cos(b)} ${24 + 17 * Math.sin(b)})`} />
+          </g>
+        );
+      })}
+      <path
+        d="M24 11.5l3.4 7.6 8.3.8-6.3 5.5 1.9 8.1L24 29.3l-7.3 4.2 1.9-8.1-6.3-5.5 8.3-.8z"
+        fill="url(#rg)"
+      />
+    </svg>
   );
 }
 
-export function Wordmark() {
+export function Wordmark({ light = true }: { light?: boolean }) {
   return (
-    <span className="flex items-baseline gap-2">
-      <span className="display text-[1.9rem] tracking-wide text-ink">Rotas</span>
-      <span className="hidden flex-col text-[0.6rem] font-semibold uppercase leading-[1.25] tracking-[0.2em] text-muted sm:flex">
-        <span>Excellence</span>
-        <span>Awards · 2026</span>
+    <span className="flex items-center gap-2.5">
+      <Mark />
+      <span className="leading-none">
+        <span className={`block font-display text-lg font-bold tracking-wide ${light ? 'text-white' : 'text-ink'}`}>
+          ROTAS
+        </span>
+        <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-gold">
+          Excellence Awards
+        </span>
       </span>
     </span>
-  );
-}
-
-/** Hand-drawn arrow for the margin notes. */
-export function Squiggle({ className = 'h-8 w-12', flip = false }: { className?: string; flip?: boolean }) {
-  return (
-    <svg viewBox="0 0 60 40" className={className} style={flip ? { transform: 'scaleX(-1)' } : undefined} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-      <path d="M4 6c10 2 22 6 28 14s8 12 18 14" />
-      <path d="M42 28l8 6-9 3" />
-    </svg>
   );
 }

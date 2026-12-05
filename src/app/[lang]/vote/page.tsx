@@ -24,11 +24,10 @@ export default async function VotePage({ params }: { params: Promise<{ lang: str
   // The admin can hide live counts (Settings); totals are then never sent to the browser.
   const showCounts = settings.show_counts;
 
-  const blocks = categories.map((c, i) => {
+  const blocks = categories.map((c) => {
     const list = nominees.filter((n) => n.category_id === c.id);
     return {
       id: c.id,
-      no: i + 1,
       slug: c.slug,
       group: c.group_key,
       label: c.label,
@@ -46,46 +45,55 @@ export default async function VotePage({ params }: { params: Promise<{ lang: str
     };
   });
 
-  const target = state === 'open' ? settings.voting_close_at : state === 'upcoming' ? settings.voting_open_at : null;
-
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
-      <div className="grid gap-8 border-b border-ink pb-8 lg:grid-cols-[1fr_auto] lg:items-end">
-        <div>
-          <p className="eyebrow text-muted">{t.brand} · {t.edition}</p>
-          <h1 className="display mt-2 text-6xl leading-[0.9] sm:text-8xl">{t.vote.title}</h1>
-          <p className="mt-5 max-w-xl leading-relaxed text-ink-soft">
-            {state === 'open'
-              ? fill(t.vote.lead, { price: settings.vote_price_xaf })
-              : state === 'closed'
-                ? t.vote.closed
-                : t.vote.notOpen}
-          </p>
-          {!showCounts && <p className="hand mt-2 text-2xl text-clay">{t.vote.hidden}</p>}
-        </div>
-        {target && (
-          <div className="sheet-soft p-5">
-            <p className="eyebrow mb-2 text-muted">{state === 'open' ? t.countdown.closesIn : t.countdown.opensIn}</p>
-            <Countdown target={new Date(target).toISOString()} labels={t.countdown} />
+    <>
+      <section className="hero-bg text-white">
+        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-14 sm:px-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gold">{t.brand} · {t.edition}</p>
+            <h1 className="mt-3 font-display text-4xl font-bold">{t.vote.title}</h1>
+            <p className="mt-3 max-w-xl text-white/70">
+              {state === 'open'
+                ? fill(t.vote.lead, { price: settings.vote_price_xaf })
+                : state === 'closed'
+                  ? t.vote.closed
+                  : t.vote.notOpen}
+            </p>
+            {!showCounts && <p className="mt-2 text-sm text-gold-light">{t.vote.hidden}</p>}
           </div>
-        )}
-      </div>
+          {state === 'open' && settings.voting_close_at && (
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/60">{t.countdown.closesIn}</p>
+              <Countdown target={new Date(settings.voting_close_at).toISOString()} labels={t.countdown} />
+            </div>
+          )}
+          {state === 'upcoming' && settings.voting_open_at && (
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/60">{t.countdown.opensIn}</p>
+              <Countdown target={new Date(settings.voting_open_at).toISOString()} labels={t.countdown} />
+            </div>
+          )}
+        </div>
+      </section>
 
-      <VoteBoard
-        lang={lang}
-        blocks={blocks}
-        showCounts={showCounts}
-        canVote={state === 'open'}
-        labels={{
-          search: t.vote.search,
-          votes: t.vote.votes,
-          vote: t.vote.vote,
-          leading: t.vote.leading,
-          noNominees: t.vote.noNominees,
-          allCategories: t.vote.allCategories,
-          groups: t.groups,
-        }}
-      />
-    </div>
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <VoteBoard
+          lang={lang}
+          blocks={blocks}
+          showCounts={showCounts}
+          canVote={state === 'open'}
+          labels={{
+            search: t.vote.search,
+            votes: t.vote.votes,
+            vote: t.vote.vote,
+            leading: t.vote.leading,
+            noNominees: t.vote.noNominees,
+            allCategories: t.vote.allCategories,
+            groups: t.groups,
+          }}
+        />
+      </div>
+    </>
   );
 }
+

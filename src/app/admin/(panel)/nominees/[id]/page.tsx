@@ -78,9 +78,9 @@ export default async function EditNominee({ params, searchParams }: { params: Pr
 
         <div className="space-y-6">
           <section className="grid grid-cols-3 gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-center">
-            <div><p className="font-display text-2xl uppercase">{fmtNumber(n.vote_count)}</p><p className="text-xs text-muted">votes</p></div>
-            <div><p className="font-display text-2xl uppercase">{fmtNumber(revenue?.voters ?? 0)}</p><p className="text-xs text-muted">voters</p></div>
-            <div><p className="font-display text-xl uppercase">{fmtXaf(revenue?.revenue ?? 0)}</p><p className="text-xs text-muted">raised</p></div>
+            <div><p className="font-display text-2xl font-bold">{fmtNumber(n.vote_count)}</p><p className="text-xs text-muted">votes</p></div>
+            <div><p className="font-display text-2xl font-bold">{fmtNumber(revenue?.voters ?? 0)}</p><p className="text-xs text-muted">voters</p></div>
+            <div><p className="font-display text-xl font-bold">{fmtXaf(revenue?.revenue ?? 0)}</p><p className="text-xs text-muted">raised</p></div>
           </section>
           {sources.length > 0 && (
             <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm">

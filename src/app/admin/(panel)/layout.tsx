@@ -31,7 +31,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link href="/admin" className="flex items-center gap-2">
             <Mark className="h-8 w-8" />
-            <span className="font-display uppercase">ROTAS Admin</span>
+            <span className="font-display font-bold">ROTAS Admin</span>
           </Link>
           <nav className="flex flex-wrap gap-1">
             {NAV.map((n) => (

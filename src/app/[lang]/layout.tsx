@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import '../globals.css';
-import { Star, Wordmark } from '@/components/brand';
+import { Wordmark } from '@/components/brand';
 import { LangSwitch } from '@/components/client';
 import { getDict, isLang, LANGS } from '@/lib/i18n';
 
@@ -15,17 +15,22 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   if (!isLang(lang)) return {};
   const t = getDict(lang);
-  const base = process.env.SITE_URL || process.env.URL || 'http://localhost:3010';
   return {
     title: { default: `${t.brand} 2026`, template: `%s · ${t.brand}` },
     description: t.home.lead,
-    metadataBase: new URL(base),
+    metadataBase: new URL(process.env.SITE_URL ?? 'http://localhost:3010'),
     alternates: { languages: { en: '/en', fr: '/fr' } },
     openGraph: { title: `${t.brand} 2026`, description: t.home.lead, type: 'website' },
   };
 }
 
-export default async function LangLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
+export default async function LangLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ lang: string }>;
+}) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDict(lang);
@@ -33,51 +38,45 @@ export default async function LangLayout({ children, params }: { children: React
   return (
     <html lang={lang}>
       <body className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-40 border-b border-ink bg-paper/95 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
+        <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/95 backdrop-blur">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
             <Link href={`/${lang}`} aria-label={t.brand}>
               <Wordmark />
             </Link>
-            <nav className="flex items-center gap-4 sm:gap-6">
-              <Link href={`/${lang}#programme`} className="hidden text-xs font-bold uppercase tracking-[0.16em] hover:text-clay md:block">
+            <nav className="flex items-center gap-1 sm:gap-2">
+              <Link href={`/${lang}#categories`} className="hidden rounded-full px-3 py-2 text-sm font-medium text-white/80 hover:text-white md:block">
                 {t.nav.categories}
               </Link>
-              <Link href={`/${lang}/nominate`} className="text-xs font-bold uppercase tracking-[0.16em] hover:text-clay">
+              <Link href={`/${lang}/nominate`} className="rounded-full px-3 py-2 text-sm font-medium text-white/80 hover:text-white">
                 {t.nav.nominate}
               </Link>
-              <Link href={`/${lang}/vote`} className="btn btn-ink !px-4 !py-2 !text-[0.72rem]">
+              <Link href={`/${lang}/vote`} className="btn btn-gold !px-4 !py-2 text-sm">
                 {t.nav.vote}
               </Link>
-              <LangSwitch lang={lang} />
+              <LangSwitch lang={lang} label={lang === 'en' ? 'FR' : 'EN'} />
             </nav>
           </div>
         </header>
 
         <main className="flex-1">{children}</main>
 
-        <footer className="mt-24 border-t-[3px] border-double border-ink">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+        <footer className="bg-ink-deep text-white/70">
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
             <div>
-              <p className="display text-6xl">Rotas</p>
-              <p className="mt-3 max-w-xs text-sm text-muted">{t.home.eyebrow}.</p>
+              <Wordmark />
+              <p className="mt-4 max-w-xs text-sm leading-relaxed">{t.home.eyebrow}.</p>
             </div>
             <div className="text-sm">
-              <p className="eyebrow">{t.foundation}</p>
-              <p className="mt-3 leading-relaxed text-muted">{t.footer.contact}</p>
+              <p className="font-semibold text-white">{t.foundation}</p>
+              <p className="mt-2 leading-relaxed">{t.footer.contact}</p>
             </div>
-            <div className="text-sm">
-              <p className="eyebrow">{t.brand}</p>
-              <ul className="mt-3 space-y-1.5">
-                <li><Link href={`/${lang}/nominate`} className="hover:text-clay">{t.nav.nominate}</Link></li>
-                <li><Link href={`/${lang}/vote`} className="hover:text-clay">{t.nav.vote}</Link></li>
-                <li><Link href={`/${lang}#programme`} className="hover:text-clay">{t.nav.categories}</Link></li>
-              </ul>
-            </div>
-          </div>
-          <div className="border-t border-line">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted sm:px-6">
-              <span className="flex items-center gap-2"><Star className="h-2.5 w-2.5 text-brass" /> © 2026 {t.foundation}. {t.footer.rights}</span>
-              <span>{t.footer.builtBy}</span>
+            <div className="text-sm md:text-right">
+              <div className="flex gap-4 md:justify-end">
+                <Link href={`/${lang}/nominate`} className="hover:text-white">{t.nav.nominate}</Link>
+                <Link href={`/${lang}/vote`} className="hover:text-white">{t.nav.vote}</Link>
+              </div>
+              <p className="mt-4">© 2026 {t.foundation}. {t.footer.rights}</p>
+              <p className="mt-1 text-white/40">{t.footer.builtBy}</p>
             </div>
           </div>
         </footer>

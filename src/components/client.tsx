@@ -5,30 +5,31 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 /** Same page in the other language; remembers the choice for the proxy. */
-export function LangSwitch({ lang }: { lang: 'en' | 'fr' }) {
+export function LangSwitch({ lang, label }: { lang: 'en' | 'fr'; label: string }) {
   const pathname = usePathname() ?? `/${lang}`;
   const other = lang === 'en' ? 'fr' : 'en';
   const href = pathname.replace(/^\/(en|fr)(?=\/|$)/, `/${other}`);
   return (
-    <span className="flex items-center text-xs font-bold tracking-widest">
-      <span className="px-1.5 text-ink" aria-current="true">{lang.toUpperCase()}</span>
-      <span className="text-line">/</span>
-      <Link
-        href={href}
-        hrefLang={other}
-        onClick={() => {
-          document.cookie = `lang=${other}; path=/; max-age=31536000; samesite=lax`;
-        }}
-        className="px-1.5 text-muted hover:text-ink"
-      >
-        {other.toUpperCase()}
-      </Link>
-    </span>
+    <Link
+      href={href}
+      onClick={() => {
+        document.cookie = `lang=${other}; path=/; max-age=31536000; samesite=lax`;
+      }}
+      className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10"
+      hrefLang={other}
+    >
+      {label}
+    </Link>
   );
 }
 
-/** Big Anton numerals, like a scoreboard. */
-export function Countdown({ target, labels }: { target: string; labels: { d: string; h: string; m: string; s: string } }) {
+export function Countdown({
+  target,
+  labels,
+}: {
+  target: string;
+  labels: { d: string; h: string; m: string; s: string };
+}) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setNow(Date.now());
@@ -43,14 +44,13 @@ export function Countdown({ target, labels }: { target: string; labels: { d: str
     { v: Math.floor((diff / 1000) % 60), l: labels.s },
   ];
   return (
-    <div className="flex items-end gap-3" suppressHydrationWarning>
-      {parts.map((p, i) => (
-        <div key={p.l} className="flex items-end gap-3">
-          <div>
-            <div className="display num text-5xl sm:text-6xl">{now === null ? '--' : String(p.v).padStart(2, '0')}</div>
-            <div className="mt-1 text-[0.62rem] font-bold uppercase tracking-[0.2em] text-muted">{p.l}</div>
+    <div className="flex gap-2" suppressHydrationWarning>
+      {parts.map((p) => (
+        <div key={p.l} className="min-w-[3.6rem] rounded-xl border border-white/15 bg-white/5 px-2 py-2 text-center">
+          <div className="font-display text-2xl font-bold tabular-nums text-white">
+            {now === null ? '--' : String(p.v).padStart(2, '0')}
           </div>
-          {i < parts.length - 1 && <span className="display pb-6 text-3xl text-line">:</span>}
+          <div className="text-[0.65rem] uppercase tracking-wider text-white/60">{p.l}</div>
         </div>
       ))}
     </div>
@@ -62,13 +62,17 @@ export function ShareButtons({ url, text, labels }: { url: string; text: string;
   const wa = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
   const fb = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-      <span className="eyebrow text-muted">{labels.share}</span>
-      <a href={wa} target="_blank" rel="noopener noreferrer" className="link-arrow">WhatsApp ↗</a>
-      <a href={fb} target="_blank" rel="noopener noreferrer" className="link-arrow">Facebook ↗</a>
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-sm font-semibold text-muted">{labels.share}</span>
+      <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-outline !px-4 !py-2 text-sm">
+        WhatsApp
+      </a>
+      <a href={fb} target="_blank" rel="noopener noreferrer" className="btn btn-outline !px-4 !py-2 text-sm">
+        Facebook
+      </a>
       <button
         type="button"
-        className="link-arrow"
+        className="btn btn-outline !px-4 !py-2 text-sm"
         onClick={async () => {
           await navigator.clipboard.writeText(url).catch(() => {});
           setCopied(true);

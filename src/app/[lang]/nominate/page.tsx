@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { Squiggle } from '@/components/brand';
 import { getCategories, getSettings, windowState } from '@/lib/awards';
 import { fmtDate } from '@/lib/format';
 import { getDict, isLang } from '@/lib/i18n';
@@ -31,35 +29,33 @@ export default async function NominatePage({ params }: { params: Promise<{ lang:
   }));
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-14">
-      <p className="eyebrow text-muted">{t.brand} · {t.edition}</p>
-      <h1 className="display mt-2 text-6xl leading-[0.9] sm:text-8xl">{t.nominate.title}</h1>
-      <div className="mt-5 grid gap-6 border-t border-ink pt-5 sm:grid-cols-[1fr_auto]">
-        <p className="max-w-xl leading-relaxed text-ink-soft">{t.nominate.lead}</p>
-        {settings.nominations_close_at && state === 'open' && (
-          <div className="text-left sm:text-right">
-            <p className="eyebrow text-clay">{t.status.nominationsOpen}</p>
-            <p className="mt-1 font-bold">{fmtDate(settings.nominations_close_at, lang, true)}</p>
-          </div>
-        )}
-      </div>
-
-      <div className="mt-10 pb-8">
+    <>
+      <section className="hero-bg text-white">
+        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gold">{t.brand} · {t.edition}</p>
+          <h1 className="mt-3 font-display text-4xl font-bold">{t.nominate.title}</h1>
+          <p className="mt-4 text-white/70">{t.nominate.lead}</p>
+          {settings.nominations_close_at && state === 'open' && (
+            <p className="mt-4 text-sm text-gold-light">
+              {t.status.nominationsOpen} · {fmtDate(settings.nominations_close_at, lang, true)}
+            </p>
+          )}
+        </div>
+      </section>
+      <div className="mx-auto -mt-6 max-w-3xl px-4 pb-20 sm:px-6">
         {state === 'open' ? (
           <NominateForm lang={lang} t={t.nominate} groups={groups} />
         ) : (
-          <div className="sheet p-8 text-center sm:p-12">
-            <p className="display text-4xl">{t.nominate.closed}</p>
+          <div className="card p-8 text-center">
+            <p className="font-semibold">{t.nominate.closed}</p>
             {state === 'upcoming' && settings.nominations_open_at && (
-              <p className="mt-3 text-muted">{fmtDate(settings.nominations_open_at, lang, true)}</p>
+              <p className="mt-2 text-muted">{fmtDate(settings.nominations_open_at, lang, true)}</p>
             )}
-            <div className="mt-8 flex items-center justify-center gap-3">
-              <Squiggle className="h-7 w-10 text-clay" />
-              <Link href={`/${lang}/vote`} className="btn btn-ink">{t.nav.vote} →</Link>
-            </div>
+            <a href={`/${lang}/vote`} className="btn btn-ink mt-6">{t.nav.vote}</a>
           </div>
         )}
       </div>
-    </div>
+    </>
   );
 }
+

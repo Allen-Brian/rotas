@@ -16,7 +16,7 @@ export function PageTitle({ title, sub, children }: { title: string; sub?: strin
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="font-display text-3xl uppercase">{title}</h1>
+        <h1 className="font-display text-3xl font-bold">{title}</h1>
         {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
       </div>
       {children}
@@ -45,7 +45,7 @@ export function StatCard({ label, value, hint }: { label: string; value: string;
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5">
       <p className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</p>
-      <p className="mt-2 font-display text-3xl uppercase">{value}</p>
+      <p className="mt-2 font-display text-3xl font-bold">{value}</p>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
   );
